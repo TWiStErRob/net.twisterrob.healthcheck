@@ -7,14 +7,16 @@ import org.openqa.selenium.chrome.ChromeDriver
 import org.openqa.selenium.chrome.ChromeDriverService
 import org.openqa.selenium.chrome.ChromeOptions
 import org.openqa.selenium.chromium.ChromiumDriverLogLevel
+import java.io.File
 import java.time.Duration
 
 object Browser {
 
-	// Automatically will use https://www.selenium.dev/documentation/selenium_manager/.
+	// Selenium Manager discovers the binaries when their paths are not configured.
 
 	fun createDriver(): WebDriver {
 		val options = ChromeOptions().apply {
+			Options.chromeBinary?.let { setBinary(it) }
 			if (Options.headless) {
 				addArguments("--headless=new")
 				// Implicit via driver.manage() below, it doesn't work with new headless mode.
@@ -22,6 +24,9 @@ object Browser {
 			}
 		}
 		val service = ChromeDriverService.Builder()
+			.apply {
+				Options.chromeDriverBinary?.let { usingDriverExecutable(File(it)) }
+			}
 			.withLogLevel(ChromiumDriverLogLevel.WARNING)
 			.build()
 			.apply {

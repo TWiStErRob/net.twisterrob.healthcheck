@@ -3,4 +3,28 @@
 	"extends": [
 		"local>TWiStErRob/renovate-config",
 	],
+	"customManagers": [
+		{
+			"customType": "regex",
+			"managerFilePatterns": [".github/workflows/tests-run.yml"],
+			"matchStrings": ["chrome-version: '(?<currentValue>\\d+\\.\\d+\\.\\d+\\.\\d+)'"],
+			"depNameTemplate": "Chrome for Testing",
+			"datasourceTemplate": "custom.chrome-for-testing",
+			"versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)$",
+		},
+	],
+	"customDatasources": {
+		"chrome-for-testing": {
+			"defaultRegistryUrlTemplate": "https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions.json",
+			"transformTemplates": [
+				"{ \"releases\": [{ \"version\": channels.Stable.version }] }",
+			],
+		},
+	},
+	"packageRules": [
+		{
+			"matchDatasources": ["custom.chrome-for-testing"],
+			"minimumReleaseAgeBehaviour": "timestamp-optional",
+		},
+	],
 }

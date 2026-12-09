@@ -51,21 +51,35 @@ jobs:
       - name: "Set up Gradle."
         uses: gradle/actions/setup-gradle@v6
 
+      - name: "Set up Chrome and ChromeDriver."
+        id: setup-chrome
+        uses: browser-actions/setup-chrome@v2
+        with:
+          chrome-version: '156.0.8078.80'
+          install-chromedriver: true
       - name: "List dependency versions."
+        env:
+          CHROME_BINARY: ${{ steps.setup-chrome.outputs.chrome-path }}
+          CHROMEDRIVER_BINARY: ${{ steps.setup-chrome.outputs.chromedriver-path }}
         run: |
           ./gradlew --version
-          google-chrome --version
+          "${CHROME_BINARY}" --version
+          "${CHROMEDRIVER_BINARY}" --version
 
       - name: "Run ${{ inputs.name }} (${{ inputs.test-pattern }}) Tests."
         env:
           TASK: ${{ inputs.test-task }}
           TESTS: ${{ inputs.test-pattern }}
+          CHROME_BINARY: ${{ steps.setup-chrome.outputs.chrome-path }}
+          CHROMEDRIVER_BINARY: ${{ steps.setup-chrome.outputs.chromedriver-path }}
         run: >
           ./gradlew
           --no-daemon
           --stacktrace
           "${TASK}" --tests "${TESTS}"
           -Pnet.twisterrob.test.selenium.headless=true
+          -Pnet.twisterrob.test.selenium.chrome.binary="${CHROME_BINARY}"
+          -Pnet.twisterrob.test.selenium.chromedriver.binary="${CHROMEDRIVER_BINARY}"
           --rerun
 
       - name: "Upload 'Test ${{ inputs.name }} Results XMLs' artifact."
