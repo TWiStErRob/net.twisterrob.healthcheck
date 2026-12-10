@@ -57,12 +57,27 @@ jobs:
       - name: "List dependency versions."
         run: ./gradlew --version
 
+      - name: "Allow Selenium Manager's Chrome binary to use its sandbox."
+        run: |
+          if [[ "$(sysctl -n kernel.apparmor_restrict_unprivileged_userns 2>/dev/null || true)" == 1 ]]; then
+            chrome_binary="${GITHUB_WORKSPACE}/build/seleniummanager-cache/chrome/linux64/${SE_CHROME_VERSION}/chrome"
+            profile=/etc/apparmor.d/healthcheck-chrome
+            sudo tee "${profile}" >/dev/null <<EOF
+          abi <abi/4.0>,
+          include <tunables/global>
+
+          profile healthcheck-chrome "${chrome_binary}" flags=(unconfined) {
+            userns,
+          }
+          EOF
+            sudo apparmor_parser --replace "${profile}"
+          fi
+
       - name: "Run ${{ inputs.name }} (${{ inputs.test-pattern }}) Tests."
         env:
           TASK: ${{ inputs.test-task }}
           TESTS: ${{ inputs.test-pattern }}
           SE_CHROMEDRIVER_VERSION: ${{ env.SE_CHROME_VERSION }}
-          CHROME_DEVEL_SANDBOX: /opt/google/chrome/chrome-sandbox
         run: >
           ./gradlew
           --no-daemon
