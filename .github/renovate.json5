@@ -7,7 +7,7 @@
 		{
 			"customType": "regex",
 			"managerFilePatterns": [".github/workflows/tests-run.yml"],
-			"matchStrings": ["chrome-version: '(?<currentValue>\\d+\\.\\d+\\.\\d+\\.\\d+)'"],
+			"matchStrings": ["SE_CHROME_VERSION: '(?<currentValue>\\d+\\.\\d+\\.\\d+\\.\\d+)'"],
 			"depNameTemplate": "Chrome for Testing",
 			"datasourceTemplate": "custom.chrome-for-testing",
 			"versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)$",

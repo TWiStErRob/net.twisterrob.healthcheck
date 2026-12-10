@@ -44,8 +44,6 @@ testing.suites {
 				// Share CI parameters with test.
 				exposePropertiesToTest(
 					"net.twisterrob.test.selenium.headless",
-					"net.twisterrob.test.selenium.chrome.binary",
-					"net.twisterrob.test.selenium.chromedriver.binary",
 				)
 				// Relocate Selenium Manager cache from ~/.cache/selenium to build directory.
 				// TODO currently in 4.10.0, it seems broken: https://github.com/SeleniumHQ/selenium/issues/12383

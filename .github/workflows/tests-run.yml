@@ -27,6 +27,9 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 5
 
+    env:
+      SE_CHROME_VERSION: '156.0.8078.80'
+
     permissions:
       # actions/checkout
       contents: read
@@ -51,54 +54,21 @@ jobs:
       - name: "Set up Gradle."
         uses: gradle/actions/setup-gradle@v6
 
-      - name: "Set up Chrome and ChromeDriver."
-        id: setup-chrome
-        uses: browser-actions/setup-chrome@v2
-        with:
-          chrome-version: '156.0.8078.80'
-          install-chromedriver: true
-
-      - name: "Allow the pinned Chrome binary to use its sandbox."
-        env:
-          CHROME_BINARY: ${{ steps.setup-chrome.outputs.chrome-path }}
-        run: |
-          if [[ "$(sysctl -n kernel.apparmor_restrict_unprivileged_userns 2>/dev/null || true)" == 1 ]]; then
-            chrome_binary="$(realpath "${CHROME_BINARY}")"
-            profile=/etc/apparmor.d/healthcheck-chrome
-            sudo tee "${profile}" >/dev/null <<EOF
-          abi <abi/4.0>,
-          include <tunables/global>
-
-          profile healthcheck-chrome "${chrome_binary}" flags=(unconfined) {
-            userns,
-          }
-          EOF
-            sudo apparmor_parser --replace "${profile}"
-          fi
-
       - name: "List dependency versions."
-        env:
-          CHROME_BINARY: ${{ steps.setup-chrome.outputs.chrome-path }}
-          CHROMEDRIVER_BINARY: ${{ steps.setup-chrome.outputs.chromedriver-path }}
-        run: |
-          ./gradlew --version
-          "${CHROME_BINARY}" --version
-          "${CHROMEDRIVER_BINARY}" --version
+        run: ./gradlew --version
 
       - name: "Run ${{ inputs.name }} (${{ inputs.test-pattern }}) Tests."
         env:
           TASK: ${{ inputs.test-task }}
           TESTS: ${{ inputs.test-pattern }}
-          CHROME_BINARY: ${{ steps.setup-chrome.outputs.chrome-path }}
-          CHROMEDRIVER_BINARY: ${{ steps.setup-chrome.outputs.chromedriver-path }}
+          SE_CHROMEDRIVER_VERSION: ${{ env.SE_CHROME_VERSION }}
+          CHROME_DEVEL_SANDBOX: /opt/google/chrome/chrome-sandbox
         run: >
           ./gradlew
           --no-daemon
           --stacktrace
           "${TASK}" --tests "${TESTS}"
           -Pnet.twisterrob.test.selenium.headless=true
-          -Pnet.twisterrob.test.selenium.chrome.binary="${CHROME_BINARY}"
-          -Pnet.twisterrob.test.selenium.chromedriver.binary="${CHROMEDRIVER_BINARY}"
           --rerun
 
       - name: "Upload 'Test ${{ inputs.name }} Results XMLs' artifact."
