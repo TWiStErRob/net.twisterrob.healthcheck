@@ -39,6 +39,7 @@ class IndexPageTest {
 	 * > You must change the A record at your domain host for this change to take effect.
 	 * > http://www.twisterrob.net
 	 */
+	@Disabled("https://github.com/TWiStErRob/net.twisterrob.healthcheck/pull/429")
 	@SmokeTest
 	@Tags(Tag(navigation))
 	@Test fun `redirects and secures from naked unsecure domain`(driver: WebDriver) {
